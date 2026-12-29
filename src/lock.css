@@ -1,0 +1,63 @@
+/* ============================================================================
+   Locked notes: dialogs, the lock screen in place of a locked note, list icon
+   ============================================================================ */
+.lk-box { width: 420px; }
+.lk-box.busy { cursor: progress; }
+.lk-box-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.lk-box-head .confirm-title { margin: 0; }
+.lk-box-ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--bg-hover, rgba(0,0,0,.05)); color: var(--text-secondary); }
+.lk-box-body { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.lk-text { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+.lk-hint { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--text-muted); }
+.lk-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.lk-field input, .lk-row select, .lk-screen-form input {
+  height: 32px; padding: 0 10px; border-radius: 7px; font-size: 13px;
+  border: 1px solid var(--border, rgba(0,0,0,.12)); background: var(--bg-surface, #fff); color: var(--text-primary);
+  outline: none;
+}
+.lk-field input:focus, .lk-screen-form input:focus { border-color: var(--accent, #2383e2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #2383e2) 18%, transparent); }
+.lk-mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; }
+.lk-err { margin: -4px 0 12px; padding: 7px 10px; border-radius: 7px; font-size: 12.5px; color: var(--danger, #d44c47); background: color-mix(in srgb, var(--danger, #d44c47) 10%, transparent); }
+.lk-err[hidden] { display: none; }
+.lk-link { all: unset; cursor: pointer; font-size: 12px; color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; align-self: flex-start; }
+.lk-link:hover { color: var(--text-primary); }
+.lk-link.danger:hover { color: var(--danger, #d44c47); }
+
+.lk-rk { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--bg-hover, rgba(0,0,0,.04)); border: 1px dashed var(--border, rgba(0,0,0,.18)); }
+.lk-rk code { flex: 1; white-space: nowrap; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; font-weight: 600; letter-spacing: .06em; user-select: all; color: var(--text-primary); }
+.lk-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary); cursor: pointer; }
+
+.lk-choice { display: flex; flex-direction: column; gap: 6px; }
+.lk-choice label { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border, rgba(0,0,0,.12)); cursor: pointer; }
+.lk-choice label:has(input:checked) { border-color: var(--accent, #2383e2); background: color-mix(in srgb, var(--accent, #2383e2) 7%, transparent); }
+.lk-choice input { margin-top: 2px; }
+.lk-choice span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--text-primary); }
+.lk-choice small { font-size: 11.5px; color: var(--text-muted); }
+
+.lk-status { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 500; background: var(--bg-hover, rgba(0,0,0,.04)); color: var(--text-secondary); }
+.lk-status.open { color: var(--sage, #448361); }
+.lk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-primary); min-height: 30px; }
+.lk-row select { height: 28px; padding: 0 6px; }
+.lk-fixed { font-size: 12px; color: var(--text-muted); }
+.lk-actions-row { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; border-top: 1px solid var(--border, rgba(0,0,0,.08)); margin-top: 2px; }
+.lk-actions-row .btn { font-size: 12px; }
+
+/* lock screen in place of the note */
+.lk-screen { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 90px 24px 120px; }
+.lk-screen-ico { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--bg-hover, rgba(0,0,0,.05)); color: var(--text-secondary); }
+.lk-screen-ico svg { width: 24px; height: 24px; }
+.lk-screen-title { font-size: 22px; font-weight: 700; color: var(--text-primary); max-width: 520px; overflow-wrap: anywhere; }
+.lk-screen-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+.lk-screen-form { display: flex; gap: 8px; }
+.lk-screen-form input { width: 230px; }
+.lk-screen .lk-err { margin: 0; }
+.lk-screen-links { display: flex; gap: 8px; align-items: center; color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+
+/* the tools that need the note's text are hidden while it is locked */
+.center-pane.lk-locked-out :is(#toggleDockBtn, #doneLogBtn, #stickerBtn, #pageDesignBtn, #docEditedLabel),
+.center-pane.lk-locked-out .doc-more-item:not(.lk-keep),
+.center-pane.lk-locked-out .doc-meta-header { display: none !important; }
+
+.note-lock-ico { display: inline-flex; color: var(--text-muted); }
+.lock-tb-btn.is-open { color: var(--sage, #448361); }
+.lk-box [data-ok]:disabled { opacity: .45; cursor: not-allowed; }

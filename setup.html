@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LernKern Kurulum</title>
+  <script>
+    // same look as the app: its saved theme, else the system's
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("lernkern_theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+</head>
+<body>
+  <div id="setup"></div>
+  <script type="module" src="/src/setup/setup.ts"></script>
+</body>
+</html>

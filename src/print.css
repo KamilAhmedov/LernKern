@@ -1,0 +1,95 @@
+/* ============================================================================
+   PDF export: while html.lk-printing is set, only the note page is laid out,
+   at a fixed page width (the PDF is scaled so this width fits on A4). The rest
+   of the app is hidden; colours, cover, pattern, blocks and stickers stay as
+   they are on screen.
+   ============================================================================ */
+html.lk-printing {
+  --lk-print-w: 820px;
+}
+html.lk-printing,
+html.lk-printing body,
+html.lk-printing #app,
+html.lk-printing .desktop-body,
+html.lk-printing .center-pane,
+html.lk-printing .doc-workspace-split {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  width: auto !important;
+}
+html.lk-printing .editor-scroll {
+  display: block !important;
+  width: var(--lk-print-w) !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 0 auto !important;
+}
+html.lk-printing .editor-scroll > .doc-sheet {
+  min-height: 0 !important;
+}
+html.lk-printing .doc-inner,
+html.lk-printing [data-theme] .doc-inner {
+  padding: 26px 48px 36px !important;
+}
+
+/* everything that is app, not page */
+html.lk-printing :is(
+  .titlebar, .statusbar, .activity-rail, .sidebar, .splitter, .inspector, .tab-bar, .doc-topbar,
+  .element-dock, .bubble-menu, .slash-menu, .context-menu, .modal-backdrop, .toast,
+  .block-gutter-wrap, .block-drop-indicator, .tbl-edge-btn, .vb-tools, .blk-hover-tools,
+  .doc-add-tag-btn, .doc-tag-del, .pomo-toasts, .pomo-float, .page-design-panel,
+  #bnPicker, #pomoDurPicker, #pomoTaskPicker, #pomoLog, .lk-dropcursor, .ProseMirror-gapcursor
+) {
+  display: none !important;
+}
+html.lk-printing .ProseMirror-selectednode { outline: none !important; box-shadow: none !important; }
+html.lk-printing ::selection { background: transparent !important; }
+
+/* colours exactly as on screen, and blocks are not cut in half between pages where avoidable */
+html.lk-printing * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  caret-color: transparent !important;
+  animation: none !important;
+  transition: none !important;
+}
+html.lk-printing :is(.viz-block, figure, img, table, pre, blockquote, .notion-callout) {
+  break-inside: avoid;
+}
+html.lk-printing :is(h1, h2, h3) {
+  break-after: avoid;
+}
+
+/* "PDF hazırlanıyor" curtain: covers the screen while the page is laid out for print, never printed */
+.lk-print-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  background: var(--bg-surface, #fff);
+}
+.lk-print-curtain > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary, #555);
+}
+.lk-print-curtain i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: lkSpin .8s linear infinite !important;
+}
+@keyframes lkSpin { to { transform: rotate(360deg); } }
+@media print {
+  .lk-print-curtain { display: none !important; }
+}

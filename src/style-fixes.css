@@ -1,0 +1,242 @@
+/* ============================================================
+   LERNKERN — VISUAL FIXES (loaded last, overrides conflicting
+   rules accumulated in style.css / style-extra.css)
+   ============================================================ */
+
+/* ---- Notion-like motion tokens ---- */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 0.14s;
+  --dur-med: 0.24s;
+}
+
+/* ---- "Öğe Ekle" button: was position:fixed (rendered twice, bottom-right). Keep it in the doc toolbar ---- */
+.fmt-btn.dock-toggle-btn {
+  position: static !important;
+  width: auto !important;
+  height: 28px !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  z-index: auto !important;
+  white-space: nowrap;
+}
+.right-edge-fab { display: none !important; }
+
+/* Active state for topbar toggle buttons (pin etc.) */
+.fmt-btn.ghost.active { color: var(--accent); background: var(--accent-soft); }
+
+/* ---- Sidebar & inspector: smooth collapse instead of display:none jump ---- */
+.sidebar,
+.inspector {
+  transition: width var(--dur-med) var(--ease-out), opacity var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  will-change: width;
+}
+.sidebar.hidden,
+.inspector.hidden {
+  display: flex !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+  border: none !important;
+}
+.inspector.hidden { overflow: hidden; }
+.sidebar > *,
+.inspector > * { min-width: 200px; }
+.splitter { width: 3px; background: transparent; border-left: 1px solid var(--border); }
+.splitter:hover, .splitter.dragging { background: var(--accent); border-left-color: var(--accent); }
+
+/* Element dock slides in/out */
+.element-dock {
+  transition: width var(--dur-med) var(--ease-out), opacity var(--dur-fast) ease !important;
+}
+.element-dock:not(.open) { opacity: 0; pointer-events: none; }
+.element-dock.open { opacity: 1; }
+.element-dock > * { min-width: 240px; }
+
+/* ---- Sidebar rows: proper ellipsis + compact Notion rhythm ---- */
+.note-row-title,
+.folder-left { min-width: 0; flex: 1; }
+.note-row-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-row { gap: 4px; transition: background var(--dur-fast) ease, color var(--dur-fast) ease; }
+.note-row-more { flex-shrink: 0; display: flex; align-items: center; }
+.folder-header { gap: 6px; transition: background var(--dur-fast) ease; }
+.folder-count { font-size: 10.5px; color: var(--text-muted); font-weight: 500; }
+.folder-group { margin-bottom: 2px; }
+.folder-notes { animation: lkFadeSlide var(--dur-med) var(--ease-out); }
+.tag-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.tag-chip.tag-more { color: var(--text-muted); font-weight: 600; }
+.tag-filter-bar {
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+/* ---- Tabs: ellipsis + smooth hover ---- */
+.tab-bar { scrollbar-width: none; }
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-item { transition: background var(--dur-fast) ease, color var(--dur-fast) ease; }
+.tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Document canvas: one flat page (no grey band / card on a grey background) ---- */
+[data-theme="light"] .editor-scroll { background: var(--bg-surface) !important; }
+[data-theme="light"] .doc-inner {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  margin: 0 auto !important;
+  padding: 36px 56px 120px !important;
+  max-width: 860px;
+}
+[data-theme="dark"] .doc-inner {
+  margin: 0 auto !important;
+  padding: 36px 56px 120px !important;
+  max-width: 860px;
+}
+.tiptap-host { margin: 0 auto; }
+.doc-tags-row { flex-wrap: wrap; row-gap: 6px; }
+.doc-crumb-pill { min-width: 0; max-width: 100%; }
+.doc-crumb-pill strong { overflow: hidden; text-overflow: ellipsis; }
+.doc-topbar-left { flex: 1; min-width: 0; }
+
+/* Narrow windows: keep the toolbar on one line */
+@media (max-width: 1100px) {
+  [data-theme] .doc-inner { padding: 28px 28px 100px !important; }
+  #toggleCoverBtn { font-size: 0; gap: 0; }
+  #toggleCoverBtn svg { font-size: 12px; }
+}
+
+/* Heading flash when jumping from the outline */
+.ProseMirror .lk-flash {
+  animation: lkFlash 1.2s ease;
+  border-radius: 4px;
+}
+@keyframes lkFlash {
+  0% { background: var(--accent-soft); }
+  100% { background: transparent; }
+}
+
+/* ---- Outline: clickable like Notion's table of contents ---- */
+.outline-item {
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.outline-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* ---- Slash menu ---- */
+.slash-menu { animation: lkPop var(--dur-fast) var(--ease-out); scroll-padding: 6px; }
+.slash-sec {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 6px 10px 3px;
+}
+.slash-ico {
+  display: inline-flex;
+  width: 14px;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.slash-menu .ctx-item.active { background: var(--accent-soft); color: var(--accent); }
+
+/* ---- Context menu & popovers: subtle pop-in ---- */
+.context-menu.open { animation: lkPop var(--dur-fast) var(--ease-out); }
+@keyframes lkPop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lkFadeSlide {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- Search (Ctrl+K) results ---- */
+.cmd-meta { padding: 4px 10px; font-size: 11px; color: var(--text-muted); }
+.cmd-item { gap: 10px; }
+.cmd-item.active { background: var(--accent-soft); }
+.cmd-item-main { display: flex; flex-direction: column; min-width: 0; gap: 2px; flex: 1; }
+.cmd-item-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmd-item-snippet {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+/* matched words: "haft" marks "Haftalık", a typo marks the word it was taken for */
+.cmd-hl {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.cmd-item-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 1px; }
+.cmd-item-tag { font-size: 10.5px; color: var(--text-muted); }
+.cmd-item-tag .cmd-hl { color: var(--accent); }
+.cmd-empty { padding: 18px 12px; font-size: 12.5px; color: var(--text-muted); text-align: center; }
+
+/* ---- Save status ---- */
+.status-dot.error { background: var(--danger) !important; animation: none !important; }
+
+/* ---- Inputs ---- */
+.text-input.shake { animation: lkShake 0.35s ease; border-color: var(--danger); }
+@keyframes lkShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* ---- Destructive confirm (two-click) ---- */
+.btn.armed { background: var(--danger) !important; color: #fff !important; border-color: var(--danger) !important; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ---- Modals: fade + rise ---- */
+.modal-backdrop.open .modal-box { animation: lkModalIn var(--dur-med) var(--ease-out); }
+@keyframes lkModalIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- Editor text must stay selectable even though the app chrome is not ---- */
+.ProseMirror, .ProseMirror * { user-select: text; }
+.ProseMirror [contenteditable="false"] { user-select: none; }
+.ProseMirror input, .ProseMirror textarea { user-select: text; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* Studio toolbars (canvas etc.) wrap instead of overflowing on narrow windows */
+.toolbar-group { flex-wrap: wrap; row-gap: 4px; }
+
+.outline-item.is-banner { font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+.outline-item.is-banner::before { content: ""; flex: none; width: 3px; height: 12px; border-radius: 2px; background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 40%, transparent)); }
+
+/* Clicking a field inside a block selects the whole block, and ProseMirror then hides the caret and the
+   text selection for the editor (caret-color: transparent is inherited). Fields inside blocks keep theirs. */
+.ProseMirror-hideselection :is(input, textarea, select, [contenteditable="true"]) { caret-color: auto !important; }
+/* only the field being typed in: the other fields of a selected block are not painted blue */
+.ProseMirror-hideselection :is(input, textarea):focus::selection { background: color-mix(in srgb, var(--accent) 32%, transparent) !important; }
+.ProseMirror-hideselection [contenteditable="true"] *::selection, .ProseMirror-hideselection [contenteditable="true"]::selection { background: color-mix(in srgb, var(--accent) 32%, transparent) !important; }
+
+/* v0.25.8: notes straight in the notes folder (no folder menu, not collapsible) */
+.folder-header.loose { cursor: default; }

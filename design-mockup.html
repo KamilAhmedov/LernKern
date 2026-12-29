@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LernKern — Pro Rust Bilgi & Not Uygulaması</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Açık Tema: Vercel / Linear / Craft tarzı net katmanlar (Sıfır Neon) */
+    :root[data-theme="light"] {
+      --bg-app: #f3f5f8;
+      --bg-sidebar: #eaedf2;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f7f8fa;
+      --bg-hover: #e2e6ee;
+      --border: #dcdfe8;
+      --border-strong: #c5cbd8;
+      --text-primary: #0f1218;
+      --text-secondary: #4c5567;
+      --text-muted: #7f899c;
+      --accent: #2f49d1;
+      --accent-hover: #253cb8;
+      --accent-soft: #ebeffe;
+      --sage: #1e7356;
+      --sage-hover: #175c45;
+      --sage-soft: #e6f4ee;
+      --amber: #a85200;
+      --dot-grid: #d7dce6;
+      --btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      --btn-primary-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      --shadow-xs: 0 1px 1px rgba(15, 18, 24, 0.04), 0 1px 2px rgba(15, 18, 24, 0.03);
+      --shadow-sm: 0 2px 5px rgba(15, 18, 24, 0.05);
+      --shadow-md: 0 18px 40px rgba(15, 18, 24, 0.11);
+      --glass: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Koyu Tema: Rafine Arduvaz (Sıfır Neon) */
+    :root[data-theme="dark"] {
+      --bg-app: #0f1116;
+      --bg-sidebar: #14171e;
+      --bg-surface: #191d26;
+      --bg-elevated: #202531;
+      --bg-hover: #272d3b;
+      --border: #262c3a;
+      --border-strong: #363e52;
+      --text-primary: #eef1f6;
+      --text-secondary: #98a2b3;
+      --text-muted: #616b7d;
+      --accent: #5c7cfa;
+      --accent-hover: #4c6ef5;
+      --accent-soft: rgba(92, 124, 250, 0.14);
+      --sage: #38b284;
+      --sage-hover: #2f9e74;
+      --sage-soft: rgba(56, 178, 132, 0.12);
+      --amber: #d99b38;
+      --dot-grid: #252b38;
+      --btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --btn-primary-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 22px 50px rgba(0, 0, 0, 0.55);
+      --glass: rgba(20, 23, 30, 0.86);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.32s cubic-bezier(0.16, 1, 0.3, 1), color 0.32s ease;
+    }
+
+    h1, h2, .brand {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    .icon {
+      width: 15px; height: 15px;
+      stroke: currentColor; stroke-width: 1.75;
+      stroke-linecap: round; stroke-linejoin: round;
+      fill: none; flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .icon-sm { width: 13.5px; height: 13.5px; }
+
+    /* ================= KESKİN & MÜHENDİSLİK İŞİ BUTON SİSTEMİ ================= */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 6px; /* Keskin modern köşe */
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Parlama (Sheen) efekti */
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.18) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .btn:hover::after { transform: translateX(120%); }
+
+    /* Secondary / Surface Sharp Button */
+    .btn-surface {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      box-shadow: var(--btn-highlight), var(--shadow-xs);
+    }
+    .btn-surface:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--btn-highlight), var(--shadow-sm);
+    }
+    .btn-surface:hover .icon-nudge { transform: translateX(2px); }
+    .btn-surface:hover .icon-spin { transform: rotate(-35deg); }
+    .btn-surface:active { transform: translateY(0) scale(0.97); }
+
+    /* Primary Sharp Action Button */
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      box-shadow: var(--btn-primary-highlight), 0 2px 6px rgba(47, 73, 209, 0.25);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: var(--btn-primary-highlight), 0 6px 14px rgba(47, 73, 209, 0.32);
+    }
+    .btn-primary:active { transform: translateY(0) scale(0.97); }
+
+    /* Sage Action Button */
+    .btn-sage {
+      background: linear-gradient(180deg, var(--sage) 0%, var(--sage-hover) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow: var(--btn-primary-highlight), 0 2px 5px rgba(30, 115, 86, 0.22);
+      font-weight: 600;
+    }
+    .btn-sage:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: var(--btn-primary-highlight), 0 5px 12px rgba(30, 115, 86, 0.28);
+    }
+    .btn-sage:active { transform: scale(0.97); }
+
+    /* Ghost / Subtle Button */
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+    .btn-ghost:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+    .btn-ghost:active { transform: scale(0.97); }
+
+    /* Üst Çubuk */
+    .titlebar {
+      height: 48px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      transition: background 0.32s ease, border-color 0.32s ease;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 700; }
+    .logo-mark {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--accent);
+      box-shadow: var(--btn-primary-highlight), var(--shadow-xs);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .badge-subtle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .search-trigger {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      height: 30px;
+      padding: 0 10px 0 12px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      cursor: pointer;
+      font-size: 12px;
+      box-shadow: var(--btn-highlight), var(--shadow-xs);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .search-trigger:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .search-left { display: flex; align-items: center; gap: 8px; }
+    .kbd {
+      background: var(--bg-elevated);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .title-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* 3 Panelli Yerleşim */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 244px 1fr 336px;
+      overflow: hidden;
+    }
+
+    /* Sol Kenar Çubuğu */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      transition: background 0.32s ease, border-color 0.32s ease;
+    }
+    .section-title {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 8px 6px;
+      font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.8px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; }
+    .nav-count { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); transform: translateX(2px); }
+    .nav-item.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--btn-highlight), var(--shadow-xs);
+      border-color: var(--border);
+    }
+    .nav-item.active::before {
+      content: "";
+      position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px;
+      background: var(--accent); border-radius: 0 3px 3px 0;
+    }
+    .nav-item.active .icon { color: var(--accent); }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-block;
+      margin: 2px;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tag:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+    .storage-mini {
+      margin-top: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 11.5px;
+      cursor: pointer;
+      box-shadow: var(--btn-highlight), var(--shadow-xs);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .storage-mini:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+    .bar-bg {
+      height: 5px; background: var(--bg-hover); border-radius: 99px;
+      overflow: hidden; margin: 7px 0; display: flex;
+    }
+
+    /* Orta Panel: Editör */
+    .editor-pane {
+      background: var(--bg-surface);
+      margin: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+      overflow-y: auto;
+      padding: 26px 40px;
+      transition: background 0.32s ease, border-color 0.32s ease;
+      animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .editor-topbar {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    }
+    .breadcrumb {
+      font-size: 12px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .editor-actions { display: flex; align-items: center; gap: 6px; }
+    .note-title { font-size: 27px; font-weight: 700; margin-bottom: 12px; line-height: 1.2; }
+    .note-meta { display: flex; gap: 7px; margin-bottom: 22px; flex-wrap: wrap; }
+    .meta-chip {
+      font-size: 11.5px; background: var(--bg-elevated); border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 5px; color: var(--text-secondary);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    .editor-body { line-height: 1.7; font-size: 14.5px; color: var(--text-primary); }
+    .editor-body h2 {
+      font-size: 16px; margin: 24px 0 10px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px; color: var(--text-primary);
+    }
+    .wikilink {
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+    .wikilink:hover { border-color: var(--accent); }
+
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+    .checklist li {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 7px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      font-size: 13.5px; cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .checklist li:hover { transform: translateX(3px); border-color: var(--border-strong); }
+    .checklist input:checked + span { text-decoration: line-through; color: var(--text-muted); }
+
+    .code-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 15px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      margin: 10px 0;
+      color: var(--text-primary);
+    }
+
+    .suggestion-bar {
+      margin-top: 24px;
+      background: var(--sage-soft);
+      border: 1px solid rgba(30, 115, 86, 0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--sage);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .suggestion-left { display: flex; align-items: center; gap: 8px; }
+
+    /* Sağ Panel: Otomatik Görselleştirme */
+    .viz-pane { padding: 10px 10px 10px 0; display: flex; flex-direction: column; }
+    .viz-card {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow-xs);
+      display: flex; flex-direction: column; overflow: hidden;
+      transition: background 0.32s ease, border-color 0.32s ease;
+    }
+    .viz-tabs {
+      position: relative;
+      display: flex; padding: 5px; gap: 4px;
+      background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+    }
+    .viz-tab {
+      flex: 1; padding: 6px 8px; font-size: 12px; font-weight: 500;
+      color: var(--text-secondary); border-radius: 6px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid transparent;
+    }
+    .viz-tab:hover { color: var(--text-primary); }
+    .viz-tab.active {
+      background: var(--bg-surface); color: var(--text-primary);
+      border-color: var(--border);
+      box-shadow: var(--btn-highlight), var(--shadow-xs); font-weight: 600;
+    }
+    .viz-tab.active .icon { color: var(--accent); }
+
+    .viz-canvas { padding: 14px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .viz-view { display: none; flex-direction: column; gap: 14px; animation: fadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    .viz-view.active { display: flex; }
+
+    .graph-box {
+      background-color: var(--bg-elevated);
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 14px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px; height: 220px; overflow: hidden;
+    }
+    .graph-box svg { width: 100%; height: 100%; }
+    .graph-node { cursor: pointer; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    .graph-node:hover circle { filter: brightness(1.15); stroke: var(--text-primary); stroke-width: 1.5; }
+
+    .backlink-card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 7px; padding: 10px 12px; font-size: 12px; cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .backlink-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-xs); }
+    .backlink-title {
+      font-weight: 600; color: var(--text-primary); margin-bottom: 4px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .backlink-title .icon { color: var(--accent); }
+    .backlink-snippet { color: var(--text-secondary); font-size: 11.5px; line-height: 1.45; }
+
+    /* Modallar */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 20, 30, 0.36);
+      backdrop-filter: blur(5px); display: flex;
+      align-items: flex-start; justify-content: center; padding-top: 75px; z-index: 50;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      width: 560px; background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 10px; box-shadow: var(--shadow-md); overflow: hidden;
+      transform: scale(0.97) translateY(-6px);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-backdrop.open .modal-box { transform: scale(1) translateY(0); }
+
+    .modal-header {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 13.5px;
+    }
+    .modal-title-group { display: flex; align-items: center; gap: 8px; }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+    .setting-card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 8px; padding: 13px;
+    }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .path-box {
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--accent);
+      background: var(--bg-surface); padding: 6px 10px; border-radius: 6px;
+      border: 1px solid var(--border); flex: 1;
+    }
+    .cmd-input {
+      width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--border);
+      padding: 14px 16px; color: var(--text-primary); font-size: 14px; outline: none;
+    }
+    .cmd-results { padding: 6px; }
+    .cmd-item {
+      padding: 9px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .cmd-item:hover { background: var(--bg-hover); transform: translateX(2px); }
+    .cmd-left { display: flex; align-items: center; gap: 9px; }
+
+    /* Toast Bildirim */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--text-primary); color: var(--bg-surface);
+      padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 500;
+      box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; z-index: 100;
+      display: flex; align-items: center; gap: 8px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Çubuk -->
+  <div class="titlebar">
+    <div class="brand">
+      <div class="logo-mark">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+      </div>
+      <span>LernKern</span>
+      <span class="badge-subtle">Rust • 0.3ms</span>
+    </div>
+
+    <div class="search-trigger" onclick="toggleModal('searchModal')">
+      <span class="search-left">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        Herhangi bir not, görev, kod veya PDF ara...
+      </span>
+      <span class="kbd">Ctrl + K</span>
+    </div>
+
+    <div class="title-actions">
+      <button class="btn btn-primary" onclick="showToast('Hızlı Not Yakalama penceresi açıldı (Ctrl+Shift+Space)')">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Yeni Not
+      </button>
+      <button class="btn btn-surface" id="themeBtn" onclick="toggleTheme()">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <span>Koyu Mod</span>
+      </button>
+      <button class="btn btn-surface" onclick="toggleModal('settingsModal')">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+        <span>Depolama</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3 Panelli Çalışma Alanı -->
+  <div class="workspace">
+    <!-- Sol Panel -->
+    <aside class="sidebar">
+      <div>
+        <div class="section-title">Çalışma Alanı</div>
+        <div class="nav-item active" onclick="selectNav(this)">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Bugün & Hızlı Notlar
+          </span>
+          <span class="nav-count">8</span>
+        </div>
+        <div class="nav-item" onclick="selectNav(this)">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            Günlük Yaşam
+          </span>
+          <span class="nav-count">19</span>
+        </div>
+        <div class="nav-item" onclick="selectNav(this)">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            Ausbildung & Teknik
+          </span>
+          <span class="nav-count">24</span>
+        </div>
+        <div class="nav-item" onclick="selectNav(this)">
+          <span class="nav-left">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Projeler & Fikirler
+          </span>
+          <span class="nav-count">11</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Etiketler</div>
+        <div>
+          <span class="tag">#almanya-yaşam</span>
+          <span class="tag">#berufsschule</span>
+          <span class="tag">#teknik</span>
+          <span class="tag">#görevler</span>
+          <span class="tag">#özet</span>
+        </div>
+      </div>
+
+      <!-- Depolama Özeti -->
+      <div class="storage-mini" onclick="toggleModal('settingsModal')">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--text-secondary); font-weight:500; display:flex; align-items:center; gap:5px;">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            Vault Boyutu
+          </span>
+          <span style="color:var(--sage); font-family:'JetBrains Mono', monospace; font-weight:600;">12.4 MB</span>
+        </div>
+        <div class="bar-bg">
+          <div style="width:20%; background:var(--accent);"></div>
+          <div style="width:68%; background:var(--amber);"></div>
+          <div style="width:12%; background:var(--sage);"></div>
+        </div>
+        <div style="color:var(--text-muted); font-size:10.5px;">Zstd Yedek: Güncel (3/5)</div>
+      </div>
+    </aside>
+
+    <!-- Orta Panel: Editör -->
+    <main class="editor-pane">
+      <div class="editor-topbar">
+        <div class="breadcrumb">
+          <span>Ausbildung & Teknik</span>
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <span>Hafta 12</span>
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          <span>Günlük & Teknik Özet</span>
+        </div>
+        <div class="editor-actions">
+          <button class="btn btn-surface" onclick="showToast('Sürüm Geçmişi açıldı: 3 önceki snapshot hazır.')">
+            <svg class="icon icon-sm icon-spin" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            Geri Al (3)
+          </button>
+          <button class="btn btn-surface" onclick="showToast('Not PDF / Markdown olarak dışa aktarıldı.')">
+            <svg class="icon icon-sm icon-nudge" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Dışa Aktar
+          </button>
+        </div>
+      </div>
+
+      <h1 class="note-title">Haftalık Çalışma Planı & Sistem Notları</h1>
+      <div class="note-meta">
+        <span class="meta-chip">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line></svg>
+          1 Aralık 2026
+        </span>
+        <span class="meta-chip">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+          #teknik #almanya-yaşam
+        </span>
+        <span class="meta-chip">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          3 Bağlantı
+        </span>
+      </div>
+
+      <div class="editor-body">
+        <p>
+          Bu alan hem gündelik işlerini (ör. <a class="wikilink">[[Almanya Taşınma Kontrol Listesi]]</a>) hem de
+          teknik ders/iş notlarını (<a class="wikilink">[[Ağ Temelleri & Protokoller]]</a>) aynı hızda yönetmek için tasarlandı.
+        </p>
+
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          Bugünün Yapılacakları (Günlük)
+        </h2>
+        <ul class="checklist">
+          <li><input type="checkbox" checked /> <span>Kira sözleşmesi PDF'ini klasöre ekle ve indeksle</span></li>
+          <li><input type="checkbox" /> <span>Okul sunumu için zihin haritasını dışa aktar</span></li>
+        </ul>
+
+        <h2>
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          Teknik Not Bloğu (Kod / Formül)
+        </h2>
+        <div class="code-card">
+// Hızlı hesaplama veya kod örneği doğrudan burada saklanır<br>
+const verimlilik = (tamamlanan / toplam) * 100;
+        </div>
+
+        <div class="suggestion-bar">
+          <span class="suggestion-left">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"></path></svg>
+            <span><strong>Otomatik İlişki:</strong> Bu not <em>"Berichtsheft Hafta 12 Taslağı"</em> ile bağlantılı.</span>
+          </span>
+          <button class="btn btn-sage" onclick="showToast('[[Berichtsheft Hafta 12 Taslağı]] bağlantısı eklendi!')">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Bağla
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sağ Panel: Otomatik Görselleştirme -->
+    <aside class="viz-pane">
+      <div class="viz-card">
+        <div class="viz-tabs">
+          <div class="viz-tab active" onclick="switchViz(this, 'view-graph')">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            Graf
+          </div>
+          <div class="viz-tab" onclick="switchViz(this, 'view-mindmap')">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+            Zihin Haritası
+          </div>
+          <div class="viz-tab" onclick="switchViz(this, 'view-links')">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+            Bağlantılar
+          </div>
+        </div>
+
+        <div class="viz-canvas">
+          <!-- Sekme 1: Graf -->
+          <div class="viz-view active" id="view-graph">
+            <div class="graph-box">
+              <svg viewBox="0 0 300 205">
+                <line x1="150" y1="102" x2="65" y2="50" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="150" y1="102" x2="235" y2="52" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="150" y1="102" x2="75" y2="160" stroke="var(--border-strong)" stroke-width="1.4" />
+                <line x1="150" y1="102" x2="225" y2="160" stroke="var(--sage)" stroke-dasharray="4" stroke-width="1.5" />
+
+                <g class="graph-node" onclick="showToast('Açılıyor: Taşınma Listesi')">
+                  <circle cx="65" cy="50" r="7" fill="var(--accent)" />
+                  <text x="30" y="34" fill="var(--text-secondary)" font-size="10">Taşınma Listesi</text>
+                </g>
+                <g class="graph-node" onclick="showToast('Açılıyor: Ağ Temelleri')">
+                  <circle cx="235" cy="52" r="7" fill="var(--accent)" />
+                  <text x="195" y="35" fill="var(--text-secondary)" font-size="10">Ağ Temelleri</text>
+                </g>
+                <g class="graph-node" onclick="showToast('Açılıyor: Kira PDF')">
+                  <circle cx="75" cy="160" r="7" fill="var(--amber)" />
+                  <text x="42" y="182" fill="var(--text-secondary)" font-size="10">Kira PDF</text>
+                </g>
+                <g class="graph-node" onclick="showToast('Öneri: Berichtsheft')">
+                  <circle cx="225" cy="160" r="6" fill="var(--sage)" />
+                  <text x="180" y="182" fill="var(--sage)" font-size="10">Berichtsheft (Öneri)</text>
+                </g>
+                <g class="graph-node">
+                  <circle cx="150" cy="102" r="11" fill="var(--accent)" />
+                  <text x="122" y="128" fill="var(--text-primary)" font-size="11" font-weight="600">Aktif Not</text>
+                </g>
+              </svg>
+            </div>
+
+            <div>
+              <div class="section-title" style="margin-left:0;">Geri Bağlantılar (Backlinks)</div>
+              <div class="backlink-card" style="margin-bottom:8px;">
+                <div class="backlink-title">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  Almanya Taşınma Kontrol Listesi
+                </div>
+                <div class="backlink-snippet">"...kira sözleşmesi ve evraklar [[Haftalık Çalışma Planı]] içinde..."</div>
+              </div>
+              <div class="backlink-card">
+                <div class="backlink-title">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                  Ağ Temelleri & Protokoller
+                </div>
+                <div class="backlink-snippet">"...sunum için zihin haritası hazırlanacak..."</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sekme 2: Otomatik Zihin Haritası -->
+          <div class="viz-view" id="view-mindmap">
+            <div class="graph-box" style="height:260px;">
+              <svg viewBox="0 0 300 240">
+                <path d="M 30 120 C 80 120, 90 60, 140 60" stroke="var(--accent)" fill="none" stroke-width="1.6"/>
+                <path d="M 30 120 C 80 120, 90 180, 140 180" stroke="var(--sage)" fill="none" stroke-width="1.6"/>
+                <rect x="14" y="106" width="84" height="28" rx="6" fill="var(--accent)" />
+                <text x="24" y="124" fill="#fff" font-size="11" font-weight="600">Çalışma Planı</text>
+
+                <rect x="140" y="45" width="135" height="28" rx="6" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+                <text x="150" y="63" fill="var(--text-primary)" font-size="10.5">1. Bugünün Görevleri</text>
+
+                <rect x="140" y="165" width="135" height="28" rx="6" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+                <text x="150" y="183" fill="var(--text-primary)" font-size="10.5">2. Teknik Kod Bloğu</text>
+              </svg>
+            </div>
+            <div style="font-size:12px; color:var(--text-secondary);">
+              Başlıklardan (H1/H2) otomatik üretildi.
+            </div>
+          </div>
+
+          <!-- Sekme 3: Bağlantılar -->
+          <div class="viz-view" id="view-links">
+            <div class="backlink-card">
+              <div class="backlink-title">Giden Bağlantılar (2)</div>
+              <div class="backlink-snippet">[[Almanya Taşınma Kontrol Listesi]] • [[Ağ Temelleri & Protokoller]]</div>
+            </div>
+            <div class="backlink-card">
+              <div class="backlink-title">Gelen Bağlantılar (2)</div>
+              <div class="backlink-snippet">Aynı notlara referans veren kayıtlar anında listelenir.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Ayarlar, Depolama ve Akıllı Yedekleme Modalı -->
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) toggleModal('settingsModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title-group">
+          <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+          Depolama, Optimizasyon ve Yedekleme
+        </span>
+        <button class="btn btn-ghost" onclick="toggleModal('settingsModal')">Kapat</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-card">
+          <div class="section-title" style="margin-left:0;">Veri Klasörü (Vault Konumu)</div>
+          <div class="setting-row">
+            <div class="path-box">C:\Users\Sen\Documents\LernKern_Vault</div>
+            <button class="btn btn-surface" onclick="showToast('Veri klasörü açıldı.')">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              Klasörü Aç
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row" style="margin-bottom:8px;">
+            <strong>Disk Kullanımı (Optimize)</strong>
+            <span style="color:var(--sage); font-family:'JetBrains Mono', monospace; font-weight:600;">12.4 MB</span>
+          </div>
+          <div class="bar-bg" style="height:7px;">
+            <div style="width:20%; background:var(--accent);"></div>
+            <div style="width:68%; background:var(--amber);"></div>
+            <div style="width:12%; background:var(--sage);"></div>
+          </div>
+          <div style="display:flex; gap:14px; font-size:11.5px; color:var(--text-secondary); margin-top:6px;">
+            <span>Notlar: 2.4 MB</span>
+            <span>Ekler & PDF: 8.5 MB</span>
+            <span>Zstd Yedek: 1.5 MB</span>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row" style="margin-bottom:12px;">
+            <div>
+              <strong>Akıllı Yedekleme (Zstd Sıkıştırma)</strong>
+              <div style="font-size:11.5px; color:var(--text-secondary);">Son 5 yedeği tutar, eski yedekleri otomatik siler.</div>
+            </div>
+            <span class="badge-subtle" style="color:var(--sage);">AKTİF</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="showToast('Artımlı Zstd yedeği 9ms içinde alındı!')">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              Şimdi Yedekle
+            </button>
+            <button class="btn btn-surface" onclick="showToast('Yedek listesinden geri yükleme seçildi.')">
+              <svg class="icon icon-sm icon-spin" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              Geri Yükle
+            </button>
+            <button class="btn btn-surface" onclick="showToast('Kullanılmayan 2 dosya temizlendi (1.2 MB).')">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              Temizle
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Arama Modalı -->
+  <div class="modal-backdrop" id="searchModal" onclick="if(event.target===this) toggleModal('searchModal')">
+    <div class="modal-box">
+      <input class="cmd-input" id="cmdInput" placeholder="Not, günlük görev, kod veya PDF içi metin ara... (0.3ms)" />
+      <div class="cmd-results">
+        <div class="cmd-item" onclick="toggleModal('searchModal')">
+          <span class="cmd-left">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
+            Haftalık Çalışma Planı & Sistem Notları
+          </span>
+          <span class="kbd">Aktif</span>
+        </div>
+        <div class="cmd-item" onclick="toggleModal('searchModal')">
+          <span class="cmd-left">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            Almanya Taşınma Kontrol Listesi
+          </span>
+          <span class="kbd">Günlük</span>
+        </div>
+        <div class="cmd-item" onclick="toggleModal('searchModal')">
+          <span class="cmd-left">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            Ağ Temelleri & Protokoller
+          </span>
+          <span class="kbd">Teknik</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const sunIcon = `<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><span>Açık Mod</span>`;
+    const moonIcon = `<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><span>Koyu Mod</span>`;
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      const isLight = root.getAttribute('data-theme') === 'light';
+      root.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      btn.innerHTML = isLight ? sunIcon : moonIcon;
+    }
+
+    function toggleModal(id) {
+      const m = document.getElementById(id);
+      m.classList.toggle('open');
+      if (id === 'searchModal' && m.classList.contains('open')) {
+        setTimeout(() => document.getElementById('cmdInput').focus(), 60);
+      }
+    }
+
+    function switchViz(el, viewId) {
+      document.querySelectorAll('.viz-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelectorAll('.viz-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function selectNav(el) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === 'k') { e.preventDefault(); toggleModal('searchModal'); }
+      if (e.key === 'Escape') { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+    });
+  </script>
+</body>
+</html>
